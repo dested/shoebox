@@ -1,0 +1,28 @@
+/** One scene for one film. Say here what it's for. */
+import React from "react";
+import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { z } from "zod";
+import type { SceneOf } from "../../core/schema";
+import { Backdrop, contain, pop, prog, useScene } from "../kit";
+import { areaOf } from "../scenes/shared";
+
+/** What film.json may pass in `props`, checked. */
+const Props = z.object({ words: z.string().default("NAME") });
+
+export const NAME: React.FC<{ s: SceneOf<"custom"> }> = ({ s }) => {
+  const f = useCurrentFrame(); // counts from 0 at this scene's start
+  const { look, tone, W, H, beat, media, dur } = useScene();
+  const p = Props.parse(s.props);
+  const area = areaOf(W, H);
+  const pic = s.pics[0];
+  const m = pic ? media(pic) : undefined;
+  return (
+    <AbsoluteFill>
+      <Backdrop />
+      {pic && m ? <look.Print tile={contain(m, { ...area, h: area.h * 0.7 }, look.border)} at={0} index={0} pic={pic} /> : null}
+      <look.Words text={p.words} box={{ ...area, y: area.y + area.h * 0.76, h: area.h * 0.24 }} at={beat(1)} max={140} />
+      {/* yours: everything is a function of the frame. pop(f, beat(2)) springs in on beat 2; prog(f, 0, dur) runs 0 to 1. */}
+      <div style={{ position: "absolute", left: 0, bottom: 0, height: 10, width: W * prog(f, 0, dur), background: tone.a, transform: `scaleY(${pop(f, beat(1))})` }} />
+    </AbsoluteFill>
+  );
+};

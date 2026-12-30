@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": ["Bash(./box:*)", "Bash(./setup.sh)", "Bash(bun run typecheck)", "Bash(bun test:*)", "Read(./**)", "Edit(./library/**)", "Edit(./src/film/custom/**)", "Write(./library/**)", "Write(./src/film/custom/**)"],
+    "deny": ["Read(./.env)"]
+  },
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [{ "type": "command", "command": "cd \"$CLAUDE_PROJECT_DIR\" && { ./box status 2>&1 || true; }" }] }
+    ]
+  }
+}

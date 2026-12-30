@@ -1,0 +1,10 @@
+#!/bin/bash
+# Shoebox's one command. Finds bun even when the shell hasn't heard of it yet.
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+bun="$(command -v bun || true)"
+[ -n "$bun" ] || bun="$HOME/.bun/bin/bun"
+if [ ! -x "$bun" ] || [ ! -d "$here/node_modules" ]; then
+  echo "Shoebox isn't set up on this computer yet. Run: $here/setup.sh" >&2
+  exit 1
+fi
+exec "$bun" "$here/src/cli/box.ts" "$@"

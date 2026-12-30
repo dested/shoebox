@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "slug": "the-ganders-2026",
+  "title": "The Ganders 2026",
+  "look": "party",
+  "format": "wide",
+  "music": { "kind": "score", "bpm": 118, "key": 2, "seed": 3 },
+  "scenes": [
+    { "id": "open", "type": "opener", "beats": 16, "tone": 0, "energy": 4, "title": "The Ganders", "year": "2026", "pics": ["pda240f4", "p510571e", "p0b29a3f", "p3bbfea5", "p72afc88", "p865ae59", "p3c54dda", "p214fa99", "pe648fa5", "p0013bb8", "p76b9c54", "p310333e", "paefa9f2"], "why": "Everyone in the first six seconds, then the name" },
+    { "id": "honks", "type": "number", "beats": 8, "tone": 1, "energy": 3, "value": 48211, "line": "honks this year. Four were necessary", "pics": ["pda240f4"] },
+    { "id": "spring", "type": "chapter", "beats": 12, "tone": 2, "energy": 3, "name": "Spring", "pics": ["p214fa99", "p3bbfea5", "pe648fa5"] },
+    { "id": "best-seat", "type": "hero", "beats": 8, "tone": 4, "energy": 2, "pic": "p0b29a3f", "line": "Best seat in the house" },
+    { "id": "gus", "type": "person", "beats": 12, "tone": 3, "energy": 4, "name": "Gus", "pics": ["p72afc88"], "facts": [{ "label": "Said most", "value": "Honk" }, { "label": "Afraid of", "value": "Nothing, sadly" }, { "label": "Owns", "value": "The road" }] },
+    { "id": "are-we-there", "type": "quote", "beats": 8, "tone": 5, "energy": 3, "text": "Is it much further? Is it much further?", "who": "All four of them, in turn", "pic": "p3c54dda" },
+    { "id": "grievances", "type": "top", "beats": 16, "tone": 1, "energy": 4, "title": "Top grievances", "items": [{ "text": "The neighbor's dog", "detail": "Asleep the entire time", "pic": "p0013bb8" }, { "text": "The neighbor's kitten", "detail": "Knows what it did", "pic": "p310333e" }, { "text": "Stale bread", "detail": "Ate it anyway" }] },
+    { "id": "miles", "type": "map", "beats": 16, "tone": 0, "energy": 3, "title": "2,100 miles and no snacks", "stops": [{ "name": "Winnipeg", "lat": 49.9, "lon": -97.1 }, { "name": "Fargo", "lat": 46.9, "lon": -96.8 }, { "name": "Kansas City", "lat": 39.1, "lon": -94.6 }, { "name": "Shreveport", "lat": 32.5, "lon": -93.7 }, { "name": "Galveston", "lat": 29.3, "lon": -94.8 }] },
+    { "id": "mailman", "type": "bars", "beats": 12, "tone": 5, "energy": 4, "title": "Times the mail carrier ran", "rows": [{ "name": "Nell", "value": 61 }, { "name": "Gus", "value": 44 }, { "name": "The twins", "value": 9 }] },
+    { "id": "award", "type": "award", "beats": 16, "tone": 2, "energy": 5, "award": "Most likely to start something", "nominees": [{ "name": "Gus", "pic": "p72afc88" }, { "name": "Nell", "pic": "pe648fa5" }, { "name": "The twins", "pic": "p76b9c54" }], "winner": "Nell" },
+    { "id": "hush", "type": "line", "beats": 8, "tone": 4, "energy": 1, "text": "And in October we had a few people over" },
+    { "id": "reunion", "type": "hero", "beats": 8, "tone": 0, "energy": 4, "pic": "paefa9f2", "fill": true },
+    { "id": "everyone", "type": "wall", "beats": 12, "tone": 5, "energy": 5, "line": "What a year" },
+    { "id": "end", "type": "end", "beats": 8, "tone": 1, "energy": 4, "title": "See you in 2027", "line": "Love, the Ganders" }
+  ]
+}
