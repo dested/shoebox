@@ -52,6 +52,7 @@ export const check = (slug: string, film: Film): Report => {
       const m = media.get(pic.id);
       if (!m) return err(s.id, `no picture called ${pic.id}`);
       if (m.out) err(s.id, `${pic.id} was taken out by the family; use another`);
+      if (s.type === "opener") { const up = ((t.hit ?? s.beats) * 60) / bpm / Math.max(1, s.pics.length); if (k === 0 && up < 0.35) warn(s.id, `${s.pics.length} pictures go by at ${up.toFixed(2)} s each: too fast to find a face. More beats or fewer pictures`); }
       if (s.type !== "opener" && s.type !== "wall") {
         usedIn.set(pic.id, [...(usedIn.get(pic.id) ?? []), s.id]);
         const shown = secs - at(t.pics[k] ?? 0);

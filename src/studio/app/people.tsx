@@ -35,7 +35,7 @@ export const People: React.FC<{ box: Box }> = ({ box }) => {
           </div>
         ))}
       </div>
-      {!all && faces.length > shown.length ? <button type="button" className="btn mt-7" onClick={() => setAll(true)}>Show {faces.length - shown.length} more faces</button> : null}
+      {!all && faces.length > shown.length ? <button type="button" className="btn mt-7" onClick={() => setAll(true)}>Show {faces.length - shown.length} more {faces.length - shown.length === 1 ? "face" : "faces"}</button> : null}
       <h2 className="wide mt-14 text-[28px]">What Claude should know about them</h2>
       <div className="mt-5 grid gap-4 xl:grid-cols-2">
         {cast.map((n) => { const f = faces.find((p) => p.name === n); return (

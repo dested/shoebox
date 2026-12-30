@@ -14,7 +14,7 @@ Shoebox came out of a run of films made for one big awards night: an opener, a r
 ## People
 
 - **Everyone looks for themselves.** The commonest note on any cut is "where's so-and-so?" Count ✔, then count again by eye: faces turned away don't get counted.
-- **Fast montages feel generous and aren't.** Five pictures in three seconds means nobody finds their own. If a picture is there for a person, it needs a second and a half ✔.
+- **Fast montages feel generous and aren't.** Five pictures in three seconds means nobody finds their own. If a picture is there for a person, it needs a second and a half ✔. The opener is the exception: it's a blur on purpose, so everyone in it needs a scene of their own later.
 - **Contenders get equal treatment**: same size, same time, same order of reveal ✔. People in the room are keeping score.
 - **Never spoil a winner** before its moment, including in the preview, the file name and the chat.
 

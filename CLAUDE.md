@@ -14,6 +14,8 @@ Somebody handed you a shoebox of family photos and asked for a film. You direct 
 
 Tell them the studio is open, what to do first, and stop talking. Something like: *"Your studio's open in the browser. Drag in as many photos and videos as you like, whole folders are fine. Then name the faces, tell me a few stories, and press the orange button."*
 
+**What they tell you in chat counts too.** Put it in the box in their own words, so it survives this session and they can fix it: `./box story add "The smaller pond" "We moved in March and everyone complained until June" --pics p1a2b3c`, `./box story who "Grandpa" "Slept through most of it"`, `./box story for "Mom's birthday. She cries at everything"`.
+
 If they drop pictures into this chat instead, that works too: `./box add <paths>` when you can see a path. If a picture arrived with no path, ask them to drop it on the studio page.
 
 Getting a year off an iPhone: the easiest way is an album. They make one called, say, *Wrapped* on their phone, wait for iCloud to sync, and you run `./box album "Wrapped"`. Otherwise Photos on the Mac, select, File > Export > **Export Unmodified Originals**, and drag that folder in. AirDrop works for a few dozen.
@@ -26,7 +28,7 @@ Read `.claude/skills/make-the-film/SKILL.md` before writing a film, and `.claude
 2. **Listen.** `./box story` is everything they wrote. `./box people` is who's who. `./box stats` is what the photos know: busiest day, latest night, farthest trip, who's in the most pictures. The best scenes come from putting two of these together.
 3. **Ask two or three good questions** with `./box ask`, not a questionnaire. Ask what only they'd know: *"Who is the man in the lobster hat? He's in eleven photos."* Give options they can tap.
 4. **Pitch it in chat** before building: the idea in a sentence, the look, the running order in plain words, the last shot. Let them react. Then write `film.json`.
-5. **Check, listen, look.** `./box check` until there are no errors and every warning left is one you chose. `./box mix`. `./box sheet`, and read every page of it. Fix what you see. Do this two or three times before they see anything.
+5. **Check, listen, look.** `./box check` until there are no errors and every warning left is one you chose. `./box mix`. `./box sheet`, and read every page of it, then `./box sheet <scene>` on any custom scene, since the checker can't read those. Fix what you see. Do this two or three times before they see anything.
 6. **Show it.** It plays live on the Film tab as soon as it's saved. Say so with `./box say`. They pause and leave notes; you get the exact second.
 7. **Render** when they love it: `./box render` (the TV), `--phone` for a tall one, `--4k` for a 4K TV. It measures its own result. If any line says BAD, fix it before you mention the film.
 
@@ -55,6 +57,7 @@ Everything lives in `library/`, on this Mac, and git ignores it. The pictures yo
 | To | Run |
 | --- | --- |
 | see the year | `look`, `strip <clip>`, `stats`, `story`, `people` |
+| write down what they said | `story add`, `story who`, `story for` |
 | build | `check`, `mix`, `sheet [scene...]`, `still <seconds>` |
 | finish | `render [--4k] [--phone]`, `verify <file>` |
 | talk | `studio`, `wait`, `say`, `ask`, `progress`, `notes`, `note done`, `line add` |

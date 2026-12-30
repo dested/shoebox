@@ -108,7 +108,7 @@ export const letterboard: Look = {
     return <div style={{ position: "absolute", left: box.x - 40, top: box.y - 26, width: box.w + 80, height: box.h + 52, ...felt(tone), outline: "9px solid #b47c44", boxShadow: "0 18px 44px rgba(0,0,0,.55)", transform: `translateY(${(1 - k) * 80}px) rotate(${-0.8 + (1 - k) * 4}deg)`, opacity: Math.min(1, k * 3) }} />;
   },
   Confetti: ({ at, seed, tone }) => (
-    <Pieces at={at} seed={seed} count={80} draw={(i, r) => <span style={{ fontFamily: `"SB Archivo"`, fontWeight: 600, fontSize: 30 + r() * 34, lineHeight: 1, color: [tone.ink, tone.a, tone.b][i % 3], textShadow: "0 2px 0 rgba(0,0,0,.4)" }}>{"HOORAYWOWYES!*&23"[Math.floor(r() * 17)]}</span>} />
+    <Pieces at={at} seed={seed} count={80} draw={(i, r) => { const d = 14 + r() * 16; return <div style={{ width: d, height: i % 4 === 0 ? d * 0.5 : d, borderRadius: i % 4 === 0 ? `${d}px ${d}px 0 0` : "50%", background: [tone.ink, tone.a, tone.b][i % 3], boxShadow: "0 3px 5px rgba(0,0,0,.35)" }} />; }} />
   ),
   Finish: () => (
     <>

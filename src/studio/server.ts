@@ -95,7 +95,7 @@ const state = (): unknown => {
   const cuts = list("cuts").filter((f) => f.endsWith(".mp4") && !f.endsWith("-to-text.mp4")).map((f) => ({ name: f, at: statSync(inFilm(slug, "cuts", f)).mtimeMs, bytes: statSync(inFilm(slug, "cuts", f)).size, text: existsSync(inFilm(slug, "cuts", f.replace(".mp4", "-to-text.mp4"))) })).sort((a, b) => b.at - a.at);
   return {
     slug, films: films().map((s) => ({ slug: s, family: read(s, "story")?.family ?? s, year: read(s, "story")?.year ?? 0 })), folder: folder(slug), mac: process.platform === "darwin",
-    story: read(slug, "story"), media: load(slug, "media").items.map(({ hash: _, ...m }) => m), people: load(slug, "people").people.map(({ centroid: _, ...p }) => p), desk: load(slug, "desk"), voice: load(slug, "voice").lines,
+    story: read(slug, "story"), media: load(slug, "media").items.map(({ hash: _, what: _w, wow: _o, ...m }) => m) /* what Claude thinks of a picture stays with Claude */, people: load(slug, "people").people.map(({ centroid: _, ...p }) => p), desk: load(slug, "desk"), voice: load(slug, "voice").lines,
     songs: list("songs"), film: film ?? null, filmError: filmError || (trouble.get(slug) ?? ""), mixing: Boolean(mixing), rendering: Boolean(rendering), cuts, faces: haveModels(),
     bundleAt: film && existsSync(bundle) ? statSync(bundle).mtimeMs : 0,
   };

@@ -29,7 +29,7 @@ const Tile: React.FC<{ m: Pic; slug: string; open: () => void; i: number }> = Re
   const a = m.width / m.height;
   return (
     <div className="group relative overflow-hidden bg-fold" style={{ flexGrow: a * 100, flexBasis: a * 190, aspectRatio: a, maxWidth: a * 330 }}>
-      <button type="button" className="block h-full w-full" onClick={open} aria-label={m.caption ?? m.what ?? m.name}>
+      <button type="button" className="block h-full w-full" onClick={open} aria-label={m.caption ?? m.name}>
         <img src={url(slug, m.thumb)} loading={i < 30 ? "eager" : "lazy"} decoding="async" alt="" className={`h-full w-full object-cover ${m.out ? "opacity-35 grayscale" : ""}`} />
       </button>
       {m.kind === "clip" ? <span className="slim pointer-events-none absolute bottom-1.5 left-1.5 flex items-center gap-1 bg-ink/80 px-1.5 py-0.5 text-[13px] font-semibold text-white"><Icon name="play" size={12} fill />{clock(m.seconds ?? 0)}</span> : null}

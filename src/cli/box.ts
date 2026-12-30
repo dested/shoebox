@@ -1,12 +1,12 @@
 #!/usr/bin/env bun
 /** The one command. Claude drives a film with it; `./box` alone says where things stand and what to do next. */
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { mix } from "../audio/mix";
 import { analysisOf } from "../audio/song";
 import { totalBeats } from "../core/clock";
-import { FPS, LOOKS, type Film, type Media } from "../core/schema";
+import { FPS, LOOKS, type Film, type Media, type Story } from "../core/schema";
 import { BadFile, exists, films, folder, inFilm, LIBRARY, load, read, ROOT, save, update, writeJson } from "../core/store";
 import { newId, slugify } from "../core/util";
 import { getModels, groupPeople, haveModels } from "../intake/faces";
@@ -30,6 +30,8 @@ Looking
   strip <clip id>             a clip as twelve timed frames, to pick its start
   people [name <id> <name> | ignore <id>]
   story                       everything the family wrote, starred and captioned
+  story add "<title>" "<their words>" [--pics id,id]     something they told you in chat, word for word
+  story who "<name>" "<about them>"   |   story for "<who will watch, and where>"
   stats [--json]              what the photos say about the year: counts, busiest day, trips, who's in most
   song [<name>]               the songs dropped in; with a name: tempo, bars and energy
 
@@ -56,7 +58,7 @@ class Stop extends Error { constructor(message: string, readonly code = 1) { sup
 const argv = process.argv.slice(2);
 const flags = new Map<string, string>();
 const args: string[] = [];
-const VALUED = new Set(["film", "direction", "name"]);
+const VALUED = new Set(["film", "direction", "name", "pics"]);
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i] ?? "";
   if (!a.startsWith("--")) { args.push(a); continue; }
@@ -109,12 +111,22 @@ const status = (): void => {
   const bad = troubleIn(slug);
   if (bad) say(`  TROUBLE   the studio hit this. Fix it:\n${bad}`);
   const handed = desk.handoff.count > desk.handoff.read;
-  const next = !haveModels() ? "./box setup" : handed ? "./box wait   (they pressed Hand it to Claude; this prints what's new)" : notes.length ? "./box notes, fix each, ./box note done <id> \"...\"" : !media.length ? "./box studio, and ask them to drop photos in" : blind.length > usable.length * 0.1 ? "./box look, then ./box tag" : !film ? `./box story, ./box stats, then write ${inFilm(slug, "film.json")}` : !cuts.length ? "./box check, ./box mix, ./box sheet, then ./box render" : "./box wait";
+  const when = (...p: string[]): number => { const f = inFilm(slug, ...p); return existsSync(f) ? statSync(f).mtimeMs : 0; };
+  const sheeted = when("work", "look", "film-01.jpg") > when("film.json");
+  const stale = when("film.json") > Math.max(0, ...cuts.map((f) => when("cuts", f)));
+  const next = !haveModels() ? "./box setup" : handed ? "./box wait   (they pressed Hand it to Claude; this prints what's new)" : notes.length ? "./box notes, fix each, ./box note done <id> \"...\"" : !media.length ? "./box studio, and ask them to drop photos in" : blind.length > usable.length * 0.1 ? "./box look, then ./box tag" : !film ? `./box story, ./box stats, then write ${inFilm(slug, "film.json")}` : !sheeted ? "./box check, ./box mix, ./box sheet, and read every page of the sheet" : !cuts.length ? "./box say it's ready to watch, then ./box wait for notes. ./box render once they love it" : stale ? "the film has changed since its last render: ./box render when they're happy" : "./box wait";
   say(`Next: ${next}`);
 };
 
 /** What went wrong behind the studio's page, if anything. The family only saw a sentence. */
 const troubleIn = (slug: string): string => { const f = inFilm(slug, "work", "trouble.txt"); return existsSync(f) ? readFileSync(f, "utf8") : ""; };
+
+const editStory = async (slug: string, fn: (d: Story) => void): Promise<void> => {
+  const d = read(slug, "story");
+  if (!d) throw new Stop("No film yet: ./box new \"<family>\" <year>");
+  fn(d);
+  save(slug, "story", d);
+};
 
 const digest = (slug: string): void => {
   const desk = load(slug, "desk"), media = load(slug, "media").items, story = read(slug, "story");
@@ -166,6 +178,10 @@ const openUrl = (url: string): void => { Bun.spawn(process.platform === "darwin"
 const needMix = async (slug: string, film: Film, force = false) => { const m = await mix(slug, film, force); if (m.fresh) say(`Sound: ${film.music.kind === "song" ? `${film.music.file}, ${m.music.edit}` : `a new score at ${m.music.bpm} bpm`}, ${time(m.seconds)}, ${m.lufs?.toFixed(1)} LUFS, peak ${m.peak?.toFixed(1)} dB (measured, not heard)`); return m; };
 
 const run = async (): Promise<void> => {
+  if (flags.has("help") && cmd !== "help") {
+    const mine = HELP.split("\n").filter((l) => new RegExp(`^  ${cmd}( |$)|\\| +${cmd} `).test(l));
+    say(mine.length ? mine.join("\n") : HELP); return;
+  }
   switch (cmd) {
     case "help": say(HELP); return;
     case "status": status(); return;
@@ -221,10 +237,28 @@ const run = async (): Promise<void> => {
       if (rest[0] === "ignore" && rest[1]) { await update(slug, "people", (d) => { const p = d.people.find((x) => x.id === rest[1]); if (!p) throw new Stop(`No person ${rest[1]}`); p.ignore = true; }); return; }
       if (rest[0] === "group") { say(`${await groupPeople(slug)} people`); return; }
       for (const p of load(slug, "people").people.filter((x) => !x.ignore && (x.name || x.count > 1))) say(`${p.id}  ${(p.name ?? "?").padEnd(16)} ${String(p.count).padStart(4)} pictures  ${inFilm(slug, "faces", `${p.id}.jpg`)}`);
+      const once = load(slug, "people").people.filter((x) => !x.ignore && !x.name && x.count <= 1).length;
+      if (once) say(`and ${once} seen only once`);
       return;
     }
     case "story": {
       const slug = current();
+      const [what, name, text] = rest;
+      if (what === "add") {
+        if (!name || !text) throw new Stop('Usage: ./box story add "The trip" "Their words, as they said them" [--pics p1a2b3c,p4d5e6f]', 2);
+        const pics = (flags.get("pics") ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+        const known = new Set(load(slug, "media").items.map((m) => m.id));
+        const lost = pics.filter((x) => !known.has(x));
+        if (lost.length) throw new Stop(`No picture called ${lost.join(", ")}`);
+        await editStory(slug, (d) => { d.cards.push({ id: newId(), prompt: name, text, media: pics, at: new Date().toISOString() }); });
+        say("On their Stories tab, where they can change it"); return;
+      }
+      if (what === "who") {
+        if (!name || !text) throw new Stop('Usage: ./box story who "Theo" "8. Lost four teeth and one hamster"', 2);
+        await editStory(slug, (d) => { const m = d.members.find((x) => x.name.toLowerCase() === name.toLowerCase()); if (m) m.about = text; else d.members.push({ id: newId(), name, about: text }); }); return;
+      }
+      if (what === "for") { if (!name) throw new Stop('Usage: ./box story for "All of us, on the couch, New Year\'s Eve"', 2); await editStory(slug, (d) => { d.audience = name; }); return; }
+      if (what) throw new Stop("./box story, or: story add, story who, story for", 2);
       const s = read(slug, "story");
       if (!s) return;
       say(`# ${s.family} ${s.year}`);
@@ -269,13 +303,13 @@ const run = async (): Promise<void> => {
       const r = check(slug, film);
       say(`${film.scenes.length} scenes, ${totalBeats(film)} beats, ${time(r.seconds)}`);
       if (r.people.length) say(`On screen: ${r.people.map((p) => `${p.name} ${p.pictures}`).join(", ")}`);
-      say(`Pictures by month: ${r.months}`);
+      say(`Pictures by month (opener and wall aside): ${r.months}`);
       for (const f of r.findings) say(`${f.level === "error" ? "ERROR" : "warn "} ${f.scene ? `${f.scene}: ` : ""}${f.text}`);
       const errors = r.findings.filter((f) => f.level === "error").length;
       say(errors ? `${errors} to fix before it can render` : r.findings.length ? "Nothing stops it rendering. Read the warnings." : "Clean");
       if (errors) process.exitCode = 1; return;
     }
-    case "mix": { const slug = current(); const m = await needMix(slug, theFilm(slug), flags.has("force")); say(m.fresh ? inFilm(slug, m.music.file ?? "") : "The sound is already up to date"); return; }
+    case "mix": { const slug = current(); const m = await needMix(slug, theFilm(slug), flags.has("force")); say(m.fresh ? inFilm(slug, m.music.file ?? "") : "The sound is already up to date (the studio mixes whenever the film is saved)"); return; }
     case "sheet": { const slug = current(); const film = theFilm(slug); const m = await needMix(slug, film); for (const id of rest) if (!film.scenes.some((s) => s.id === id)) throw new Stop(`No scene called ${id}. There are: ${film.scenes.map((s) => s.id).join(", ")}`); for (const f of await filmSheet(slug, film, m, rest)) say(f); say("Read each. Look for: a face under words, words that wrap badly, a picture that doesn't earn its place, two scenes that feel the same."); return; }
     case "still": { const slug = current(); await needMix(slug, theFilm(slug)); for (const f of await stills(slug, rest.map((s) => Math.round(Number(s) * FPS)), inFilm(slug, "work", "frames"), 1)) say(f); return; }
     case "render": {

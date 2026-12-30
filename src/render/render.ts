@@ -92,9 +92,11 @@ export const filmSheet = async (slug: string, film: Film, m: Mixed, only: readon
     if (p.scene.type === "opener") set.add(at(0) + 6);
     const early = t.pics.length > 1 && p.scene.type !== "wall" ? at(t.pics[Math.floor(t.pics.length / 2)] ?? 0) + 8 : undefined;
     if (early !== undefined) set.add(early);
-    if (t.hit) set.add(at(t.hit) + 14);
+    if (t.hit) set.add(Math.min(dur - 3, at(t.hit) + 40)); // long enough for the words to have finished arriving
     set.add(p.index === m.placed.length - 1 ? Math.round(dur * 0.7) : dur - 3);
     if (only.length) for (let i = 1; i < 8; i++) set.add(Math.round((dur * i) / 8));
+    // nobody but its author knows where a custom scene's moments are
+    else if (p.scene.type === "custom") for (const q of [0.2, 0.45, 0.7]) set.add(Math.round(dur * q));
     return [...set].filter((f) => f >= 0 && f < dur).sort((a, b) => a - b).map((f) => ({ frame: p.from + f, label: `${p.scene.id}  ${clock((p.from + f) / FPS)}` }));
   });
   const dir = inFilm(slug, "work", "stills");
@@ -104,6 +106,7 @@ export const filmSheet = async (slug: string, film: Film, m: Mixed, only: readon
   const per = wide ? (only.length ? 6 : 15) : 12;
   const out: string[] = [];
   mkdirSync(inFilm(slug, "work", "look"), { recursive: true });
+  for (const f of readdirSync(inFilm(slug, "work", "look"))) if (f.startsWith("film-")) rmSync(inFilm(slug, "work", "look", f));
   for (let i = 0; i * per < picks.length; i++) {
     const part = picks.slice(i * per, (i + 1) * per);
     const cols = wide ? (only.length ? 2 : 3) : 6;

@@ -16,7 +16,7 @@
     { "id": "miles", "type": "map", "beats": 16, "tone": 0, "energy": 3, "title": "2,100 miles and no snacks", "stops": [{ "name": "Winnipeg", "lat": 49.9, "lon": -97.1 }, { "name": "Fargo", "lat": 46.9, "lon": -96.8 }, { "name": "Kansas City", "lat": 39.1, "lon": -94.6 }, { "name": "Shreveport", "lat": 32.5, "lon": -93.7 }, { "name": "Galveston", "lat": 29.3, "lon": -94.8 }] },
     { "id": "mailman", "type": "bars", "beats": 12, "tone": 5, "energy": 4, "title": "Times the mail carrier ran", "rows": [{ "name": "Nell", "value": 61 }, { "name": "Gus", "value": 44 }, { "name": "The twins", "value": 9 }] },
     { "id": "award", "type": "award", "beats": 16, "tone": 2, "energy": 5, "award": "Most likely to start something", "nominees": [{ "name": "Gus", "pic": "p72afc88" }, { "name": "Nell", "pic": "pe648fa5" }, { "name": "The twins", "pic": "p76b9c54" }], "winner": "Nell" },
-    { "id": "hush", "type": "line", "beats": 8, "tone": 4, "energy": 1, "text": "And in October we had a few people over" },
+    { "id": "october", "type": "line", "beats": 8, "tone": 4, "energy": 1, "text": "And in October we had a few people over" },
     { "id": "reunion", "type": "hero", "beats": 8, "tone": 0, "energy": 4, "pic": "paefa9f2", "fill": true },
     { "id": "everyone", "type": "wall", "beats": 12, "tone": 5, "energy": 5, "line": "What a year" },
     { "id": "end", "type": "end", "beats": 8, "tone": 1, "energy": 4, "title": "See you in 2027", "line": "Love, the Ganders" }

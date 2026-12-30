@@ -11,7 +11,7 @@ description: Write a scene made for one family's film - the height chart, the gr
 
 In film.json: `{ "id": "height-chart", "type": "custom", "component": "HeightChart", "beats": 12, "tone": 2, "energy": 3, "pics": ["p1a2b3c"], "props": { "inches": [41, 44] } }`
 
-Then `./box sheet height-chart` and look at eight frames of it. Repeat until it's the best thing in the film.
+Then `./box sheet height-chart` and look at eight frames of it. `./box check` can't see inside a custom scene, so time its words yourself: about a third of a second each, plus one. Repeat until it's the best thing in the film.
 
 ## Rules that keep it renderable
 

@@ -45,7 +45,7 @@ Beats, not seconds. Four beats is a bar; use whole bars (4, 8, 12, 16) so scenes
 }
 ```
 
-Every scene has `id` (short, plain: it's what they see under the player), `type`, `beats`, `tone` 0-5, `energy` 0-5, and may have `why`, `voice`, `sound`. A picture is `"p1a2b3c"`, or `{ "id": "v4d5e6f", "from": 6.5 }` to start a clip at 6.5 seconds.
+Every scene has `id` (they read it under the player, so name it the way they would: `grandpa`, `the-move`, never `hush` or `scene-4`), `type`, `beats`, `tone` 0-5, `energy` 0-5, and may have `why`, `voice`, `sound`. A picture is `"p1a2b3c"`, or `{ "id": "v4d5e6f", "from": 6.5 }` to start a clip at 6.5 seconds.
 
 | type | for | needs | good length |
 | --- | --- | --- | --- |

@@ -1,4 +1,4 @@
-import { Player, type PlayerRef } from "@remotion/player";
+import { Player, Thumbnail, type PlayerRef } from "@remotion/player";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { filmFrames, place } from "../../core/clock";
 import { FPS, sizeOf } from "../../core/schema";
@@ -58,10 +58,12 @@ export const FilmTab: React.FC<{ box: Box }> = ({ box }) => {
   const look = LOOK[bundle.film.look];
   const notes = [...box.desk.notes].sort((a, b) => Number(a.done) - Number(b.done) || a.at - b.at);
   const tall = H > W;
+  // the first thing they see of their film is its title, not a picture halfway through landing
+  const cover = <Thumbnail component={FilmView} inputProps={bundle} durationInFrames={end} fps={FPS} compositionWidth={W} compositionHeight={H} frameToDisplay={Math.max(0, (placed[0]?.to ?? 1) - 12)} style={{ width: "100%", height: "100%" }} />;
   return (
     <div>
       <div className={`${tall ? "mx-auto max-w-[min(430px,44vh)]" : ""} bg-ink`}>
-        <Guard again={bundle}><Player ref={player} component={FilmView} inputProps={bundle} durationInFrames={end} fps={FPS} compositionWidth={W} compositionHeight={H} initialFrame={Math.min(keep.current, end - 1)} controls clickToPlay spaceKeyToPlayOrPause numberOfSharedAudioTags={3} acknowledgeRemotionLicense style={{ width: "100%", display: "block" }} /></Guard>
+        <Guard again={bundle}><Player ref={player} component={FilmView} inputProps={bundle} durationInFrames={end} fps={FPS} compositionWidth={W} compositionHeight={H} initialFrame={Math.min(keep.current, end - 1)} renderPoster={() => cover} showPosterWhenUnplayed={frame === 0} controls clickToPlay spaceKeyToPlayOrPause numberOfSharedAudioTags={3} acknowledgeRemotionLicense style={{ width: "100%", display: "block" }} /></Guard>
       </div>
       <div className="mt-2 flex h-11 gap-[2px]" aria-label="Scenes">
         {placed.map((p) => { const t = look.tones[p.scene.tone] ?? look.tones[0]; const on = p === here; return <button key={p.scene.id} type="button" title={p.scene.id} onClick={() => seek(p.from + Math.min(20, Math.round((p.to - p.from) / 3)))} className="relative min-w-0 overflow-hidden px-1.5 text-left" style={{ flexGrow: p.to - p.from, flexBasis: 0, background: t.bg, color: t.ink, boxShadow: on ? "inset 0 -7px 0 #ff5714" : undefined }}><span className="slim block truncate text-[13px] font-semibold">{p.scene.id.replaceAll("-", " ")}</span>{box.desk.notes.filter((n) => !n.done && n.at * FPS >= p.from && n.at * FPS < p.to).map((n) => <span key={n.id} className="absolute bottom-1 h-3 w-3 rounded-full bg-white ring-2 ring-ink" style={{ left: `${((n.at * FPS - p.from) / (p.to - p.from)) * 90}%` }} />)}</button>; })}
